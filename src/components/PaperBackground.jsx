@@ -103,22 +103,6 @@ void main() {
   float dotMask = (1.0 - smoothstep(radius - aa, radius + aa, d)) * smoothstep(0.0, 0.25, zone);
   col = mix(col, uInk, dotMask * uDots);
 
-  // Pliegues ondulados
-  for (int i = 0; i < 4; i++) {
-    float fi = float(i);
-    float ang = hash(vec2(fi, uSeed)) * 3.14159;
-    vec2 n = vec2(cos(ang), sin(ang));
-    vec2 t = vec2(-n.y, n.x);
-    float off = (hash(vec2(uSeed, fi + 7.0)) - 0.5) * 0.7;
-    float s = dot(c, n) - off + 0.004 * sin(dot(c, t) * 9.0 + fi * 2.3);
-    float w = 0.0012;
-    float strength = i == 3 ? 0.5 : 1.0;
-    float line = exp(-(s * s) / (w * w));
-    float side = sign(s) * exp(-abs(s) / 0.035);
-    col = mix(col, uInk, line * uFoldLine * strength);
-    col += side * uFoldShade * strength;
-  }
-
   // Grano fino
   col += (hash(gl_FragCoord.xy + uSeed) - 0.5) * uGrain;
 
@@ -269,7 +253,8 @@ export default function PaperBackground() {
         gl.deleteShader(res.vs);
         gl.deleteShader(res.fs);
       }
-      gl?.getExtension('WEBGL_lose_context')?.loseContext();
+      // Sin loseContext(): en StrictMode (dev) React vuelve a montar sobre el
+      // mismo <canvas> y recibiría un contexto perdido para siempre.
       gl = null;
       res = null;
     };
